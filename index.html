@@ -416,6 +416,74 @@ dialog p{font-size:13.5px;line-height:1.5;color:var(--text)}
  .readActions .ico{display:none}
  .readActions .pin{padding-inline:8px;font-size:11.5px}
 }
+.right{grid-template-rows:auto minmax(min-content,1fr)}
+.plot{min-height:247px}
+.graphtabs{flex:1;max-width:530px}
+.graphtabs button{min-width:0;padding:0 4px;white-space:nowrap;flex:1}
+.graphtabs [data-graph=all]{flex:1.45}
+.graphbox{min-height:148px}
+#curveKeys{gap:4px 13px;font-size:11.5px;line-height:1.5;align-items:center;margin-top:3px}
+#curveKeys .seriesKey{display:inline-flex;align-items:center;gap:5px}
+.seriesKey i{flex:none}
+.seriesKey b{font-weight:700}
+.savedKey b{color:#3064b7}.liveKey b{color:#b62450}
+.strokeKey{width:24px;border-top:3px solid #c92e5a}
+.savedKey .strokeKey{border-top:3px dashed #3064b7}
+.dotKey{height:10px;width:10px;border:2px solid #3064b7;border-radius:50%}
+.liveKey .dotKey{background:#c92e5a;border-color:#c92e5a}
+#law{font-size:11.5px;margin-left:auto;margin-right:0}
+.freeHint{color:var(--mute)}
+#pairCharts{display:contents}
+.plotsRow{display:flex;flex-direction:column;flex:1}
+.plotsRow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.manyCharts .plotsRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.manyCharts .graphbox{min-height:clamp(168px,21vh,228px)}
+.manyCharts .graphbox+.graphbox,.manyCharts #pairCharts .graphbox{border-left:1px solid var(--rule)}
+.manyCharts #pairCharts .graphbox svg{left:10px;width:calc(100% - 10px)}
+.manyCharts .plot{grid-column:1/-1}
+.manyCharts .graphtabs{max-width:580px}
+.manyCharts #curveKeys{gap:6px 24px}
+@media(min-width:901px){
+ .manyCharts .right{display:contents}
+ .manyCharts .scene{min-height:clamp(208px,27svh,310px)}
+ .manyCharts .readings{display:flex;flex-direction:column}
+ .manyCharts .readings table{height:100%}
+ .manyCharts #quantities tr{height:40px}
+}
+@media(min-width:901px) and (max-width:1130px),(max-width:635px){
+ .plothead h2{display:none}
+ .plothead .graphtabs{max-width:none}
+ .graphtabs button{padding-inline:1px;font-size:12px}
+}
+@media(max-width:900px){
+ .right{grid-template-rows:auto auto}
+ .manyCharts .plotsRow{gap:12px}
+ .manyCharts .graphbox{min-height:164px}
+ .manyCharts #pairCharts .graphbox svg{left:4px;width:calc(100% - 4px)}
+ .graphbox{min-height:194px}
+}
+@media(max-width:740px){
+ .manyCharts .plotsRow{grid-template-columns:1fr;gap:7px}
+ .manyCharts #pairCharts .graphbox{border:0;border-top:1px solid var(--rule)}
+ .manyCharts #pairCharts .graphbox svg{left:0;top:6px;height:calc(100% - 6px);width:100%}
+ .manyCharts #curveKeys{order:-1;gap:3px;margin:0 0 6px}
+ .manyCharts .plothead{order:-2;margin-bottom:6px}
+ .manyCharts .graphbox{min-height:175px}
+}
+@media(max-width:425px){
+ .graphtabs{display:grid;grid-template-columns:repeat(4,1fr)}
+ .graphtabs button{font-size:12px}
+ #curveKeys{font-size:10.8px}
+}
+@media(min-width:741px){
+ .manyCharts .plothead{order:-2}
+ .manyCharts #curveKeys{order:-1}
+}
+@media(min-width:901px) and (max-height:980px){
+ .manyCharts .scene{min-height:clamp(207px,24svh,232px)}
+ .manyCharts .graphbox{min-height:clamp(154px,19svh,182px)}
+ .manyCharts .plot{min-height:0;padding-block:10px}
+}
 </style></head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -514,16 +582,17 @@ dialog p{font-size:13.5px;line-height:1.5;color:var(--text)}
 <div class="readActions">
 <button type="button" class="pin atm" id="atm" title="Установить нормальное атмосферное давление (101,325 кПа)" aria-label="Установить нормальное атмосферное давление, 1 атм">
 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 19a10 10 0 1 1 14.8 0H4.6Z M5 12h1.5 M12 5v1.5 M17.5 12H19 M7 7l1 1 M12 14l4-6"/><circle cx="12" cy="14" r="1.45"/></svg>1 атм</button>
-<button id="pin" class="pin" title="Запомнить текущее состояние для сравнения"><svg class="ico"><use href="#i-pin"/></svg>Запомнить</button></div></div>
+<button id="pin" class="pin" title="Сохранить текущие показания и график процесса. Повторное нажатие заменит замер"><svg class="ico"><use href="#i-pin"/></svg>Запомнить</button></div></div>
 <table aria-label="Сравнение с запомненным состоянием">
 <colgroup><col class="name"><col class="start"><col class="now"><col class="diff"></colgroup>
 <thead><tr><th scope="col">Величина</th><th scope="col" id="baseLabel">Было</th><th scope="col">Сейчас</th><th scope="col">Изменение</th></tr></thead>
 <tbody id="quantities"></tbody></table>
 </section>
 <section class="card plot" aria-label="График состояния">
-<div class="plothead"><h2>График</h2><div class="tabs graphtabs" id="graphs" role="group" aria-label="Выберите график"></div></div>
-<div class="graphbox" id="graphbox"><svg id="chart" role="img" xmlns="http://www.w3.org/2000/svg"></svg></div>
-<div class="legend"><span id="law"></span><span><i class="key"></i>Было</span><span><i class="key on"></i>Сейчас</span></div>
+<div class="plothead"><h2 id="chartTitle">График</h2><div class="tabs graphtabs" id="graphs" role="group" aria-label="Выберите график"></div></div>
+<div class="plotsRow"><div class="graphbox" id="graphbox"><svg id="chart" role="img" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div id="pairCharts" hidden><div class="graphbox"><svg id="chartPT" role="img"></svg></div><div class="graphbox"><svg id="chartVT" role="img"></svg></div></div></div>
+<div class="legend" id="curveKeys"></div>
 </section>
 </div></div>
 <section class="demo" aria-label="Демонстрационные опыты">
@@ -564,10 +633,12 @@ dialog p{font-size:13.5px;line-height:1.5;color:var(--text)}
 <p style="margin-top:8px">0 К — предельный случай классической модели. Для ненулевого объёма давление и средняя кинетическая энергия стремятся к нулю. Реальные газы при охлаждении перестают подчиняться этой модели.</p>
 <p style="margin-top:8px">0 л — отметка на шкале. При ненулевом количестве вещества такое состояние невозможно. При V = 0 давление и концентрация не определены, поэтому в таблице стоит прочерк.</p>
 <h3>Как сравнивать состояния</h3>
-<p>Нажмите «Запомнить», сдвиньте ползунок и выберите «Сравнить». Слева останется исходная порция газа, справа будет текущее состояние. Стрелки показывают изменения относительно столбца «Было». Выбор нового процесса запоминает текущее состояние.</p>
+<p>Нажмите «Запомнить», сдвиньте ползунок и выберите «Сравнить». Слева останется исходная порция газа, справа будет текущее состояние. Стрелки показывают изменения относительно столбца «Было». При переключении процессов замер и выбранная диаграмма сохраняются. Чтобы заменить исходное состояние, снова нажмите «Запомнить». «Сбросить» возвращает начальные условия.</p>
+<h3>Сравнение графиков</h3>
+<p>Выберите изопроцесс и нажмите «Запомнить». Затем включите другой процесс и выберите «Все три». Пунктиром показан сохранённый процесс, сплошной линией — текущий. Кружки обозначают состояния газа. При совпадении кривых видны оба цвета. Кнопка «Сравнить» дополнительно показывает два цилиндра.</p>
 <h3>Как менять количество газа</h3>
 <p>В свободном режиме при добавлении газа температура и объём сохраняются. В изобарном режиме при той же температуре поднимается поршень. Диапазон ползунка ограничен ходом поршня. Если хотите исследовать изопроцессы для постоянной массы, оставьте ν без изменений.</p>
-<p style="margin-top:8px">На графике меняется величина по горизонтальной оси, остальные условия указаны над кривой. Серая точка может оказаться вне кривой, если вы изменили эти условия.</p>
+<p style="margin-top:8px">При построении p–V, p–T и V–T количество вещества фиксировано отдельно для каждой кривой. Если постоянная величина отложена по горизонтальной оси, получается вертикальная прямая. В свободном режиме для p–V фиксируется температура, для p–T — объём, для V–T — давление. Линии показывают возможные равновесные состояния, а не историю движения ползунков.</p>
 <h3>Масштаб модели</h3>
 <p id="ballinfo"></p>
 <p style="margin-top:8px">При изменении объёма модель переходит к новому равновесному состоянию. Отражения от стенок упругие. Следы показывают недавний путь частиц. Кнопки 0,5×, 1× и 2× меняют только темп показа.</p>
@@ -606,6 +677,7 @@ function read(s=state){
  // N в 10²³ частиц, n в 10²⁵ м⁻³, A обозначает количество вещества ν в молях.
  return {T,V,A,species,p:V>0?A*R*T/V:null,N:A*NA/1e23,n:nScaled(A,V),E:energy(T)};
 }
+let baseMode='free',baseRatio=ratio,manualBase=false,lastCore='pV';
 let base=read(),demo=null,finished='',pressureNote='',toastTimer,drag=null;
 const fields=[
  ['T','T','Температура','К',0,'Абсолютная температура газа'],
@@ -773,6 +845,9 @@ function explain(){
    desc='Давление и концентрацию можно вычислить. Нажмите «Запомнить», чтобы сравнивать их с текущими значениями.';
  }else if(ex){
    const d=presets[ex];title=d.title;desc=demo?d.prompt:d.end;
+ }else if(baseMode!==mode||mode==='isoP'&&!same(z.p,base.p)||mode==='isoT'&&!fixedT||mode==='isoV'&&!fixedV){
+   title=processNames[baseMode]+' → '+processNames[mode];
+   desc='Синий пунктир показывает сохранённый процесс, сплошная линия — текущий. «Запомнить» заменит исходный замер. Выберите «Все три» для сравнения диаграмм.';
  }else if(!fixedA){
    title=z.A>base.A?'Частиц стало больше':'Частиц стало меньше';
    if(fixedV&&fixedT){
@@ -809,114 +884,162 @@ function explain(){
 function update(){
  updateReadings();drawGraph();explain();drawScene();
 }
-const graphLabels={pV:'p(V)',pT:'p(T)',VT:'V(T)',nV:'n(V)',nA:'n(ν)',nT:'n(T)',VA:'V(ν)',pn:'p(n)',ET:'E<sub>к</sub>(T)'};
-const graphNames={pV:'Давление от объёма',pT:'Давление от температуры',VT:'Объём от температуры',nV:'Концентрация от объёма',nA:'Концентрация от количества вещества',nT:'Концентрация от температуры',VA:'Объём от количества вещества',pn:'Давление от концентрации',ET:'Средняя кинетическая энергия от температуры'};
+const core=['pV','pT','VT'];
+const graphLabels={all:'Все три',pV:'p–V',pT:'p–T',VT:'V–T',nV:'n(V)',nA:'n(ν)',nT:'n(T)',VA:'V(ν)',pn:'p(n)',ET:'E<sub>к</sub>(T)'};
+const graphNames={all:'Показать все три диаграммы',pV:'Давление и объём',pT:'Давление и температура',VT:'Объём и температура',nV:'Концентрация от объёма',nA:'Концентрация от количества вещества',nT:'Концентрация от температуры',VA:'Объём от количества вещества',pn:'Давление от концентрации',ET:'Средняя кинетическая энергия от температуры'};
+const processNames={isoT:'Изотерма',isoV:'Изохора',isoP:'Изобара',free:'Свободный'};
+const units={p:'кПа',V:'л',T:'К',n:'10²⁵ м⁻³',A:'моль',E:'10⁻²¹ Дж'};
+const liveColor='#c92e5a',oldColor='#3064b7';
+const grid=document.querySelector('.cols');
 function graphButtons(){
- const list={free:['pV','pT','nV','nA','pn','ET'],isoT:['pV','nV','nA','pn','ET'],isoV:['pT','nA','pn','ET'],isoP:['VT','VA','nT','ET']}[mode];
- if(!list.includes(graphType))graphType=list[0];
+ const extra={free:['nV','nA','pn','ET'],isoT:['nV','nA','pn','ET'],isoV:['nA','pn','ET'],isoP:['VA','nT','ET']}[mode];
+ const list=[...core,'all',...extra];
+ if(!list.includes(graphType))graphType=lastCore;
  $('graphs').innerHTML=list.map(g=>'<button data-graph="'+g+'" aria-label="'+graphNames[g]+'" title="'+graphNames[g]+'">'+graphLabels[g]+'</button>').join('');
  choose('graphs','graph',graphType);
 }
+function freeze(manual=false){
+ base=read();baseMode=mode;baseRatio=ratio;manualBase=manual;
+}
+function fixedParam(q,m,r){
+ if(m==='isoV')return 'V = '+smallValue(q.V)+' л';
+ if(m==='isoT')return 'T = '+smallValue(q.T)+' К';
+ if(m==='isoP')return 'p = '+pressureText(R/r)+' кПа';
+ return 'T = '+smallValue(q.T)+' К, V = '+smallValue(q.V)+' л';
+}
+// A curve is defined by a process and its own snapshot. No division by a
+// constant horizontal coordinate is needed to represent a vertical line.
+function curveFor(q,m,r,type){
+ const {A,T,V}=q,P=m==='isoP'?R/r:q.p;
+ const straight=(slope,intercept=0)=>({kind:'line',slope,intercept});
+ const vertical=x=>({kind:'vertical',x}),inverse=c=>({kind:'inverse',c});
+ const point={kind:'point'};
+ if(type==='pV'){
+   if(m==='isoV')return vertical(V);
+   if(m==='isoP')return straight(0,P);
+   return inverse(A*R*T);
+ }
+ if(type==='pT'){
+   if(m==='isoT')return vertical(T);
+   if(m==='isoP')return straight(0,P);
+   return V>0?straight(A*R/V):point;
+ }
+ if(type==='VT'){
+   if(m==='isoT')return vertical(T);
+   if(m==='isoV')return straight(0,V);
+   if(m==='isoP')return straight(A*r);
+   return V<=0?point:T>0?straight(V/T):vertical(0);
+ }
+ if(type==='nV')return m==='isoV'?point:inverse(nScaled(A,1));
+ if(type==='nA')return !V?point:m==='isoP'?straight(0,q.n):straight(nScaled(1,V));
+ if(type==='nT')return m==='isoP'?inverse(P*1000/kB/1e25):m==='isoV'?straight(0,q.n):m==='isoT'?vertical(T):point;
+ if(type==='VA')return m==='isoP'?straight(r*T):straight(0,V);
+ if(type==='pn')return m==='isoV'?vertical(q.n):m==='isoP'?straight(0,P):straight(1e22*kB*T);
+ return m==='isoT'?point:straight(energy(1));
+}
+function graphLimits(entries,type){
+ const xk=type[1],yk=type[0];
+ const maxN=Math.max(...entries.map(e=>e.q.n||0),.1);
+ const max={T:600,V:30,A:2,n:Math.ceil(maxN*1.1*2)/2}[xk];
+ if(yk==='V')return {max,high:30};
+ let peak=0;
+ for(const {q,curve:c} of entries){
+   if(q.V>0||type==='ET')peak=Math.max(peak,q[yk]||0);
+   if(!c)continue;
+   if(c.kind==='vertical'&&type==='pT')peak=Math.max(peak,q.A*R*q.T/4);
+   if(c.kind==='vertical'&&type==='pV'&&q.V>0)peak=Math.max(peak,q.A*R*600/q.V);
+   if(c.kind==='inverse')peak=Math.max(peak,c.c/(xk==='V'?4:100));
+   if(c.kind==='line')peak=Math.max(peak,c.slope*max+c.intercept);
+ }
+ const target=(peak||1)*1.06,mag=10**Math.floor(Math.log10(target));
+ const high=([1,1.2,1.5,1.6,2,2.4,2.5,3,3.2,3.6,4,4.8,5,6,7.2,8,9,10].find(i=>i*mag>=target)||10)*mag;
+ return {max,high};
+}
 function drawGraph(){
- const svg=$('chart'),rect=$('graphbox').getBoundingClientRect();
- const w=Math.round(rect.width),h=Math.round(rect.height);if(w<80||h<80)return;
- const q=read(),type=graphType,yk=type[0],xk=type[1],volX=xk==='V',amtX=xk==='A',numX=xk==='n';
- const unit={p:'кПа',V:'л',T:'К',n:'10²⁵ м⁻³',A:'моль',E:'10⁻²¹ Дж'};
- const isoPressure=R/ratio;
- const fun={pV:x=>x>0?q.A*R*q.T/x:null,pT:x=>q.V>0?q.A*R*x/q.V:null,VT:x=>x*ratio*q.A,VA:x=>x*ratio*q.T,
-   nV:x=>nScaled(q.A,x),nA:x=>nScaled(x,q.V),nT:x=>x>0?isoPressure*1000/(kB*x)/1e25:null,
-   pn:x=>x*1e25*kB*q.T/1000,ET:energy}[type];
- const law={pV:'p = νRT / V',pT:'p = νRT / V',VT:'V = νRT / p',VA:'V = νRT / p',nV:'n = N / V',nA:'n = νN<sub>A</sub> / V',nT:'n = p / (kT)',pn:'p = nkT',ET:'⟨E<sub>к</sub>⟩ = 3kT / 2'}[type];
- const t='T = '+smallValue(q.T)+' К',v='V = '+smallValue(q.V)+' л',m='ν = '+slim(q.A,2)+' моль',p='p = '+pressureText(isoPressure)+' кПа';
- const sub={pV:t+' · '+m,pT:v+' · '+m,VT:p+' · '+m,VA:p+' · '+t,nV:m,nA:v,nT:p,pn:t,ET:'на частицу'}[type];
- $('law').innerHTML=law;
- const hasPoint=data=>valid(data[xk])&&valid(data[yk])&&(data.V>0||type==='ET');
- const current=hasPoint(q),pinned=hasPoint(base);
- const pointValue=reading(yk,q[yk],yk==='E'?2:yk==='n'?3:1);
+ const q=read(),all=graphType==='all',types=all?core:[graphType];
+ grid.classList.toggle('manyCharts',all);
+ $('pairCharts').hidden=!all;
+ $('chartTitle').textContent=all?'Диаграммы':'График';
+ const showSaved=manualBase||view==='compare'||baseMode!=='free'&&(
+    baseMode!==mode||base.A!==q.A||fixedParam(base,baseMode,baseRatio)!==fixedParam(q,mode,ratio));
+ const entries=types.map(type=>[
+   {q:base,m:baseMode,curve:showSaved?curveFor(base,baseMode,baseRatio,type):null},
+   {q,m:mode,curve:curveFor(q,mode,ratio,type)}
+ ]);
+ const limits=entries.map((pair,i)=>graphLimits(pair,types[i]));
+ if(all)limits[0].high=limits[1].high=Math.max(limits[0].high,limits[1].high);
+ const caption=(s,m,r)=>processNames[m]+' · '+fixedParam(s,m,r)+' · '+slim(s.A,2)+' моль';
+ const key=(old,desc,curve)=>'<span class="seriesKey '+(old?'savedKey':'liveKey')+'"><i class="'+(curve?'strokeKey':'dotKey')+'"></i><b>'+(old?'Было':'Сейчас')+'</b> '+desc+'</span>';
+ const old=entries[0][0].curve;
+ const law={pV:mode==='isoT'?'pV = const':mode==='isoP'?'p = const':mode==='isoV'?'V = const':'pV = νRT',
+   pT:mode==='isoV'?'p / T = const':mode==='isoT'?'T = const':mode==='isoP'?'p = const':'pV = νRT',
+   VT:mode==='isoP'?'V / T = const':mode==='isoT'?'T = const':mode==='isoV'?'V = const':'pV = νRT',
+   VA:'V = νRT / p',nV:'n = N / V',nA:'n = νN<sub>A</sub> / V',nT:'n = p / (kT)',pn:'p = nkT',ET:'⟨Eₖ⟩ = 3kT / 2',all:'pV = νRT'}[graphType];
+ const freeHint=(mode==='free'||showSaved&&baseMode==='free')?(all?'Свободный режим · фиксированы T, V и p соответственно':({pV:'Свободный режим · T постоянна',pT:'Свободный режим · V постоянен',VT:'Свободный режим · p постоянно'}[graphType]||'')):'';
+ $('curveKeys').innerHTML=key(true,showSaved?caption(base,baseMode,baseRatio):'',old&&old.kind!=='point')+
+    key(false,caption(q,mode,ratio),entries[0][1].curve.kind!=='point')+
+    (showSaved?'':'<span id="law">'+law+'</span>')+(freeHint?'<span class="freeHint">'+freeHint+'</span>':'');
+ for(let i=0;i<types.length;i++)drawPanel($(['chart','chartPT','chartVT'][i]),types[i],entries[i],limits[i],showSaved);
+}
+function drawPanel(svg,type,entries,limits,showSaved){
+ const rect=svg.getBoundingClientRect(),w=Math.round(rect.width),h=Math.round(rect.height);
+ if(w<80||h<80)return;
+ const xk=type[1],yk=type[0],{max,high}=limits;
+ const [before,live]=entries;
+ const canPlot=e=>valid(e.q[xk])&&valid(e.q[yk])&&(e.q.V>0||type==='ET');
+ const val=e=>canPlot(e)?reading(yk,e.q[yk],yk==='E'?2:yk==='n'?3:1):'—';
+ const yName=yk==='E'?'⟨Eₖ⟩':yk,xName=xk==='A'?'ν':xk;
  svg.setAttribute('viewBox','0 0 '+w+' '+h);
- svg.setAttribute('aria-label',graphNames[type]+(current?'. Сейчас '+pointValue+' '+unit[yk]:'. При V = 0 нет точки.'));
- if(!q.V&&['pT','nA','pn'].includes(type)){
-    svg.innerHTML='<text x="50%" y="45%" font-size="14" font-weight="700" fill="#334058" text-anchor="middle">При V = 0 график недоступен</text><text x="50%" y="61%" font-size="12" fill="#5d697d" text-anchor="middle">Увеличьте объём газа.</text>';
-    return;
- }
- const mx=Math.max(q.n??0,base.n??0)*1.04;
- const nx=[1,2,3,4,5,6,8,10,12,16,20,25,30,40,50,60,80,100].find(a=>a>=mx)||Math.ceil(mx/100)*100;
- const inverse=volX||type==='nT';
- const min=0,max=volX?30:amtX?2:numX?nx:600;
- // Ноль есть на оси, но не принадлежит области определения гиперболы.
- const ceiling=Math.max(inverse?fun(volX?4:100):0,fun(max),pinned?base[yk]:0,current?q[yk]:0)*1.045||1;
- const count=h>=155?4:3;
- const so=ceiling/count,mag=10**Math.floor(Math.log10(so));
- const step=([1,1.2,1.5,2,2.5,3,3.5,4,5,6,7.5,8,9,10].find(i=>i*mag>=so-1e-9)||10)*mag;
- const high=step*count;
- const left=high>=10000?52:high>=1000?41:35,top=27,right=w-(numX?74:amtX?55:36),bottom=h-23;
- const X=x=>left+(x-min)/(max-min)*(right-left),Y=y=>bottom-y/high*(bottom-top);
- const palette=(yk==='n'||numX||amtX)?'#4268bd':type==='ET'?'#c33065':'#ce345e';
- $('chart').parentNode.parentNode.style.setProperty('--graph',palette);
- const tick=w>405?11.8:10.8;
- const parts=['<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="'+palette+'" stop-opacity=".11"/><stop offset="100%" stop-color="'+palette+'" stop-opacity=".008"/></linearGradient></defs>'];
- const push=s=>parts.push(s);
- const line=(x,y,a,b,c='#e6eaf0',d='')=>push('<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" '+d+'/>');
- const text=(x,y,s,anchor='middle',col='#667386',size=tick,weight=400)=>push('<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" text-anchor="'+anchor+'" font-weight="'+weight+'">'+s+'</text>');
- const circle=(x,y,r,fill,stroke,width)=>push('<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>');
- const yName={n:'n',E:'⟨E<tspan baseline-shift="sub" font-size="9">к</tspan>⟩',p:'p',V:'V'}[yk];
- text(0,14,yName+', '+unit[yk],'start','#3c495e',tick+.5,700);
- text(w,14,sub,'end','#5d697d',tick+.5);
- const ticks=volX?[0,5,10,15,20,25,30]:amtX?[0,.5,1,1.5,2]:numX?[0,nx/4,nx/2,3*nx/4,nx]:w<350?[0,150,300,450,600]:[0,100,200,300,400,500,600];
- for(let i=0;i<=count;i++){
-   const v=i*step,y=Y(v);line(left,y,right,y);
-   text(left-7,y+3.9,smallValue(v,3),'end');
- }
- for(const x of ticks){
-   const u=X(x);line(u,top,u,bottom);
-   text(u,bottom+17,slim(x,2));
- }
- if(volX){
-   for(let litre=1;litre<30;litre+=increments.V){
-     if(litre%5)line(X(litre),bottom,X(litre),bottom+3,'#aab4c3');
-   }
- }
+ svg.setAttribute('aria-label',graphNames[type]+'. Было: '+processNames[before.m]+', '+val(before)+' '+units[yk]+'. Сейчас: '+processNames[live.m]+', '+val(live)+' '+units[yk]+'.');
+ const count=yk==='V'?3:h>175?4:3;
+ const tick=n=>smallValue(n,Math.abs(n)<1?3:2);
+ const left=Math.max(32,...Array.from({length:count+1},(_,i)=>tick(i*high/count).length*6.8+10));
+ const top=30,bottom=h-23,right=w-(xk==='n'?70:xk==='A'?52:35);
+ const X=x=>left+x/max*(right-left),Y=y=>bottom-y/high*(bottom-top),rnd=n=>Number(n.toFixed(2));
+ const parts=[],add=s=>parts.push(s);
+ const text=(x,y,t,anchor='middle',color='#667386',size=w<350?10:11.5,bold=400)=>add(`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${color}" font-weight="${bold}">${t}</text>`);
+ const line=(x,y,a,b,color='#e6eaf0',extra='')=>add(`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${color}" ${extra}/>`);
+ const dot=(x,y,r,fill,stroke,width)=>add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`);
+ text(0,14,yName+', '+units[yk],'start','#37455a',12,700);
+ const pairText=(showSaved?val(before)+' → ':'')+val(live)+' '+units[yk];
+ if(graphType==='all'&&w>340)text(w*.4,14,graphLabels[type],'middle','#344053',12,700);
+ text(w-1,14,pairText,'end',liveColor,pairText.length>24&&w<340?10:12,700);
+ for(let i=0;i<=count;i++){const y=Y(high*i/count);line(left,y,right,y);text(left-6,y+3.6,tick(high*i/count),'end')}
+ const steps=xk==='V'||xk==='T'?(w<315?3:6):4;
+ for(let i=0;i<=steps;i++){let x=i*max/steps;line(X(x),top,X(x),bottom);text(X(x),bottom+16,tick(x))}
+ if(xk==='V')for(let i=1;i<30;i++)if(i%5)line(X(i),bottom,X(i),bottom+3,'#aab4c3');
  line(left,top,left,bottom,'#aab4c3');line(left,bottom,right,bottom,'#aab4c3');
- text(w-1,bottom+3,(amtX?'ν':xk)+', '+unit[xk],'end','#4b586a',tick+.4,700);
- const start=inverse?Math.max(max*1e-5,fun(1)/high):0;
- let path='';
- for(let i=0;i<=120;i++){
-    const x=inverse?start*(max/start)**(i/120):max*i/120;
-    path+=(i===0?'M':'L')+X(x).toFixed(2)+' '+Y(fun(x)).toFixed(2)+' ';
+ text(w-1,bottom+3,xName+', '+units[xk],'end','#4b586a',11.4,700);
+ function path(c){
+   if(!c||c.kind==='point')return '';
+   if(c.kind==='vertical')return 'M'+rnd(X(c.x))+' '+bottom+'V'+top;
+   if(c.kind==='line'){
+     const end=c.slope?Math.min(max,(high-c.intercept)/c.slope):max;
+     return 'M'+left+' '+rnd(Y(c.intercept))+'L'+rnd(X(end))+' '+rnd(Y(c.slope*end+c.intercept))
+   }
+   const start=Math.max(c.c/high,max*1e-6);
+   let d='';
+   for(let i=0;i<=110;i++){
+     const x=start*(max/start)**(i/110);
+     d+=(i?'L':'M')+rnd(X(x))+' '+rnd(Y(c.c/x))
+   }
+   return d
  }
- push('<path fill="url(#wash)" d="'+path+' L'+right+' '+bottom+' L'+X(start)+' '+bottom+' Z"/>');
- push('<path fill="none" stroke="'+palette+'" stroke-width="2.65" stroke-linecap="round" d="'+path+'"/>');
- const ax=pinned?X(base[xk]):-100,by=pinned?Y(base[yk]):-100;
- if(!current){
-   if(pinned)circle(ax,by,5.2,'white','#8390a3',2);
-   if(type==='VT')circle(left,bottom,4,'white',palette,2);
-   svg.innerHTML=parts.join('');return;
+ if(canPlot(live)){
+   const x=X(live.q[xk]),y=Y(live.q[yk]);
+   line(left,y,x,y,'#e998b0','stroke-dasharray="3 4"');line(x,y,x,bottom,'#e998b0','stroke-dasharray="3 4"')
  }
- const a=X(q[xk]),b=Y(q[yk]);
- const guide='stroke-width="1.15" stroke-dasharray="4 4" opacity=".65"';
- line(left,b,a,b,palette,guide);line(a,b,a,bottom,palette,guide);
- const same=Math.hypot(a-ax,b-by)<5;
- if(pinned&&!same)circle(ax,by,5.2,'white','#8390a3',2);
- circle(a,b,9,palette+'22','none',0);
- circle(a,b,5.6,palette,'#fff',2);
- const value=pointValue,tw=8*value.length+12;
- let tx=a+10,ty=b-29;
- if(tx+tw>right+6)tx=a-10-tw;
- if(!volX&&type!=='nT'&&tx>a&&ty>=top-3&&b+33<=bottom)ty=b+10;
- if(ty<top-4)ty=b+10;
- if((volX||type==='nT')&&tx>a&&ty>b&&tx+tw<right)ty=Math.max(top-2,b-27);
- if(ty>bottom-22)ty=bottom-22;
- if(!same&&ax>tx-7&&ax<tx+tw+7&&by>ty-7&&by<ty+29){
-    const tryX=tx>a?a-10-tw:a+10;
-    if(tryX>=left-3&&tryX<=w-tw-2)tx=tryX;
-    else if(ty<b&&b+32<bottom)ty=b+10;
-    else if(ty>b&&b-29>top-3)ty=b-29;
+ // A dashed line on top keeps both colours visible when curves coincide.
+ for(const i of [1,0]){
+   const e=entries[i],d=path(e.curve);
+   if(d)add(`<path data-series="${i?'current':'saved'}" data-process="${e.m}" data-shape="${e.curve.kind}" d="${d}" stroke="${i?liveColor:oldColor}" stroke-width="${i?2.7:2.5}" ${i?'':'stroke-dasharray="7 6"'} stroke-linecap="round" fill="none"/>`)
  }
- push('<rect x="'+tx+'" y="'+ty+'" rx="6" width="'+tw+'" height="21" fill="'+palette+'"/>');
- text(tx+tw/2,ty+14.5,value,'middle','white',11.8,700);
+ const close=entries.every(canPlot)&&Math.hypot(X(live.q[xk])-X(before.q[xk]),Y(live.q[yk])-Y(before.q[yk]))<9;
+ if(canPlot(before))dot(X(before.q[xk]),Y(before.q[yk]),close?8:5.2,'white',oldColor,2.2);
+ if(canPlot(live))dot(X(live.q[xk]),Y(live.q[yk]),5.6,liveColor,'#fff',1.8);
+ if(!canPlot(live))text((left+right)/2,(top+bottom)/2,'При V = 0 нет текущей точки','middle','#394a65',11,700);
  svg.innerHTML=parts.join('');
 }
-
 // Координаты в цилиндре: y вдоль оси, z к наблюдателю.
 // Во всех режимах меняется высота области, но не масштаб скоростей.
 const cvs=$('gas'),ctx=cvs.getContext('2d',{alpha:true});
@@ -1209,7 +1332,7 @@ function paintCylinder(past){
  else{
    const a=read(),bottom=H*.5+r*1.335,d=W<415?11:13,big=W<415?13:16;
    ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.font='700 '+d+'px LabInter,sans-serif';ctx.fillStyle=past?'#5c687b':'#b42450';
+   ctx.font='700 '+d+'px LabInter,sans-serif';ctx.fillStyle=past?'#3064b7':'#b42450';
    ctx.fillText((past?'Было':'Сейчас')+' · '+gases[a.species].tag+' · '+slim(a.A,2)+' моль',x,H-bottom-12,W*.48);
    ctx.font='400 '+d+'px LabInter,sans-serif';ctx.fillStyle='#414c60';
    ctx.fillText(smallValue(a.T)+' К   ·   '+smallValue(a.V)+' л',x,bottom+9,W*.48);
@@ -1256,10 +1379,16 @@ function setMode(m){
    notify('Для изохорного процесса выберите объём больше нуля.');
    return;
  }
- mode=m;graphChosen=false;
+ const firstProcess=!manualBase&&baseMode==='free'&&mode==='free'&&m!=='free';
+ mode=m;
  if(mode==='isoP')ratio=state.V/(state.A*state.T);
- base=read();choose('modes','mode',mode);
- graphType=({free:'pV',isoT:'pV',isoV:'pT',isoP:'VT'})[m];graphButtons();
+ if(firstProcess&&!graphChosen)graphType=lastCore;
+ if(firstProcess){
+   // Bind the first process to the initial reference without moving the old point.
+   baseMode=m;baseRatio=base.V/(base.A*base.T);
+ }
+ choose('modes','mode',mode);
+ graphButtons();
 }
 function stopDemo(){
  demo=null;finished='';pressureNote='';
@@ -1270,7 +1399,8 @@ function setDemo(id){
  stopDemo();
  state={...initial(),A:id==='add'?1:state.A,species:state.species};
  setMode(presets[id].mode);
- graphType=({add:'nA',compress:'nV',heat:'pT',expand:'nT'})[id];
+ if(!manualBase&&baseMode==='free'&&view!=='compare'&&id==='add')freeze();
+ if(!graphChosen&&!manualBase)graphType=({add:'nA',compress:'pV',heat:'pT',expand:'VT'})[id];
  choose('graphs','graph',graphType);
  view='compare';choose('toggleView','view',view);
  demo={id,time:0};setPause(false);
@@ -1310,7 +1440,7 @@ function setPause(next){
 }
 function change(id,raw){
  stopDemo();inputState(id,raw);
- if(id==='A'&&!graphChosen&&!['nA','VA','pn'].includes(graphType)){
+ if(id==='A'&&!graphChosen&&!manualBase&&view!=='compare'&&mode==='free'&&baseMode==='free'&&!['nA','VA','pn'].includes(graphType)){
    graphType=mode==='isoP'?'VA':'nA';choose('graphs','graph',graphType);
  }
  update();
@@ -1366,7 +1496,8 @@ function setAtmosphere(){
  notify(state.A!==before.A?'1 атм · Количество газа изменено до '+slim(state.A,2)+' моль':'1 атм = 101,325 кПа');
 }
 function reset(){
- stopDemo();state=initial();setMode('free');
+ stopDemo();state=initial();ratio=state.V/(state.A*state.T);
+ graphChosen=false;graphType=lastCore='pV';setMode('free');freeze();
  view='3d';showTraces=true;rate=1;acc=0;
  $('toast').hidden=true;$('species').value=state.species;
  $('traces').setAttribute('aria-checked','true');
@@ -1407,11 +1538,11 @@ for(const el of $$('[data-demo]'))el.addEventListener('click',()=>setDemo(el.dat
 $('graphs').addEventListener('click',e=>{
  const button=e.target.closest('button');
  if(!button)return;
- graphChosen=true;graphType=button.dataset.graph;choose('graphs','graph',graphType);drawGraph();
+ graphChosen=true;graphType=button.dataset.graph;if(core.includes(graphType)||graphType==='all')lastCore=graphType;choose('graphs','graph',graphType);drawGraph();
 });
 $('pin').addEventListener('click',()=>{
- stopDemo();base=read();update();
- notify('Состояние запомнено · '+gases[base.species].tag+' · '+slim(base.A,2)+' моль · '+slim(base.T)+' К · '+slim(base.V,2)+' л');
+ stopDemo();freeze(true);update();
+ notify('Сохранено · '+processNames[baseMode]+' · '+gases[base.species].tag+' · '+slim(base.A,2)+' моль · '+slim(base.T)+' К · '+slim(base.V,2)+' л');
 });
 $('traces').addEventListener('click',()=>{
  showTraces=!showTraces;$('traces').setAttribute('aria-checked',String(showTraces));drawScene();
